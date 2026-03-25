@@ -1,0 +1,39 @@
+source:
+  # 0 for webcam or an RTSP/http/video file path
+  input: 0
+  frame_skip: 0
+  resize_width: null
+
+models:
+  yolo_weights: "weights/yolov8s_fire_smoke.pt"
+  yolo_classes: ["fire", "smoke"]
+  florence_model: "microsoft/Florence-2-base"
+  device: "cpu"
+  dtype: "float32"
+  local_files_only: true
+
+thresholds:
+  tau_init: 0.50
+  tau_mod: 0.30
+  iou_threshold: 0.50
+  min_alert_interval_sec: 10
+
+vlm:
+  prompt: "Is there smoke or fire in this frame? Answer yes or no."
+  yes_tokens: ["yes", "smoke", "fire"]
+
+alert:
+  output_log: "outputs/alerts_v2.jsonl"
+  save_alert_frames: true
+  alert_frames_dir: "outputs/alerts_v2"
+
+display:
+  show_window: true
+  window_name: "Fire E2E Detection V2"
+  draw_scores: true
+
+runtime:
+  system_name: "V2"
+  output_video: "outputs/inference_v2.mp4"
+  record_output: true
+  max_frames: -1

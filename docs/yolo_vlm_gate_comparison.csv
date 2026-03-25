@@ -1,0 +1,4 @@
+mode,vlm,precision,recall,f1,tp,fp,fn,tn,avg_latency_ms,vlm_positive_images
+yolo_trained_baseline,-,0.9978494624,0.5918367347,0.7429943955,464,1,320,99,25.0335917421,
+yolo_plus_florence_gate,microsoft/Florence-2-base,1.0000000000,0.2142857143,0.3529411765,168,0,616,100,319.4132562216,269
+yolo_plus_smolvlm_gate,HuggingFaceTB/SmolVLM-500M-Instruct,1.0000000000,0.5714285714,0.7272727273,448,0,336,100,651.2468751132,759

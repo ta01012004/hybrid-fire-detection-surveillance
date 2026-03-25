@@ -1,0 +1,38 @@
+source:
+  input: "thu video data/thu video data/Recording 2026-03-09 105800.mp4"
+  frame_skip: 3
+  resize_width: 960
+
+models:
+  yolo_weights: "weights/yolov8s_fire_smoke.pt"
+  yolo_classes: ["fire", "smoke"]
+  florence_model: "microsoft/Florence-2-base"
+  device: "cuda"
+  dtype: "float16"
+  local_files_only: true
+
+thresholds:
+  tau_init: 0.55
+  tau_mod: 0.35
+  iou_threshold: 0.50
+  min_alert_interval_sec: 4
+  consecutive_positive_frames: 3
+
+vlm:
+  prompt: "Is there visible fire or smoke in this frame? Answer yes or no only."
+  yes_tokens: ["yes", "smoke", "fire"]
+
+alert:
+  output_log: "outputs/video_test_gpu_long/alerts.jsonl"
+  save_alert_frames: true
+  alert_frames_dir: "outputs/video_test_gpu_long/alerts"
+
+display:
+  show_window: false
+  window_name: "Fire E2E GPU Video Test"
+  draw_scores: true
+
+runtime:
+  output_video: "outputs/video_test_gpu_long/annotated.mp4"
+  record_output: true
+  max_frames: 240

@@ -1,0 +1,43 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Large / generated artifacts
+build/
+output/
+outputs/
+runs/
+weights/
+data/
+Clip/
+fireclips/
+smokeclips/
+DFS-FIRE-SMOKE-Dataset/
+manual_curated_3scenarios_2026-03-18/
+manual_curated_3scenarios_tau070_2026-03-18/
+manual_curated_set_2026-03-18/
+thu video data/
+data cctv đèn xe/
+tổng hợp/
+
+# Binary docs and archives
+*.zip
+*.pdf
+*.docx
+*.pptx
+*.png
+*.jpg
+*.jpeg
+*.bmp
+
+# Local experiments / stray files
+yolo26n.pt
+
+# Keep only lightweight docs
+docs/*.docx
+docs/*.png
+
+# Allow the final report PDF
+!NguyenTienMinh_PhamTuanAnh_NguyenVuPhungAnh_BC_final_DACN.pdf

@@ -1,0 +1,3 @@
+experiment,train_images,valid_images,test_images,epochs,precision,recall,mAP50,mAP50_95,detection_latency_ms,checkpoint
+yolo11n_subset_1of3_e50,2039,578,294,50,0.5587164228,0.4610539528,0.4723235865,0.2337667312,7.5265224490,runs/train/yolo11n_roboflow_subset_1of3_e50/weights/best.pt
+yolo11n_full_e50,6117,1734,884,50,0.6097992566,0.4987547734,0.5323362624,0.2779898820,5.4289423077,runs/train/yolo11n_roboflow_full_e50/weights/best.pt
