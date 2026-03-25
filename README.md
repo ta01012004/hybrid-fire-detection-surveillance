@@ -1,47 +1,72 @@
-﻿# Fire E2E: YOLO + Florence2
+# Hybrid Fire Detection for Surveillance
 
-This project implements the end-to-end fire/smoke detection framework described in `kim25a.pdf`.
+Hybrid fire/smoke detection pipeline for CCTV surveillance using a fast YOLO detector and a VLM verification stage.
 
-## What is implemented
+## Overview
 
-- Domain training pipeline for YOLO fire/smoke detection
-- Realtime inference pipeline integrating YOLO and Florence2 VLM with dynamic threshold logic
-- Per-image binary metric evaluation (Appendix B.2 style)
-- Synthetic fire/smoke data generation pipeline (Appendix A.1 style) with:
-  - vehicle localization
-  - random irregular mask synthesis
-  - SD inpainting + ControlNet edge conditioning
-  - Poisson blending
-- Alert sink that logs and stores alert frames
+This repository contains the core implementation used in our capstone project on early fire detection in surveillance environments.
 
-## Project layout
+The system follows a two-stage design:
 
-- `src/fire_e2e/config.py`: config schema + yaml loader
-- `src/fire_e2e/models/`: YOLO and Florence2 wrappers
-- `src/fire_e2e/pipeline/e2e.py`: Algorithm C.4 realtime loop
-- `src/fire_e2e/evaluation/metrics.py`: IoU, per-image binary TP/FP/FN/TN, PR, AP
-- `src/fire_e2e/data/synthetic_generator.py`: synthetic data pipeline
-- `scripts/train_yolo.py`: train YOLO
-- `scripts/infer_realtime.py`: run realtime E2E
-- `scripts/evaluate_binary.py`: evaluate binary metrics
-- `scripts/generate_synthetic.py`: generate synthetic dataset
+- Stage 1: a lightweight YOLO detector scans each frame and proposes fire/smoke candidates.
+- Stage 2: a VLM checks ambiguous cases to reduce false alarms.
+- Decision logic: a dual-threshold gate decides when to alert immediately and when to request semantic verification.
 
-## Install
+The current codebase supports:
+
+- YOLO-based training and realtime inference
+- VLM backends including SmolVLM, Florence2, and Moondream
+- binary image-level evaluation
+- YOLO-only vs YOLO+VLM comparison scripts
+- synthetic fire/smoke data generation utilities
+
+## Project Highlights
+
+- Designed for practical CCTV deployment under limited hardware
+- Supports the V2 gate:
+  YOLO scans at `tau_mod`, high-confidence detections alert directly, and ambiguous detections are verified by the VLM
+- Includes experiment scripts for image datasets and real-world video clips
+- Includes the final capstone report in PDF form
+
+## Lightweight Visual Examples
+
+Qualitative examples used during analysis:
+
+![Triptych qualitative example](assets/preview/vlm_helpful_triptych.png)
+
+Hard-negative example where background noise can confuse a pure detector:
+
+![Hard negative example](assets/preview/hard_negative_example.png)
+
+## Repository Structure
+
+- `src/fire_e2e/`: core package
+- `src/fire_e2e/pipeline/`: realtime decision logic and end-to-end loop
+- `src/fire_e2e/models/`: YOLO and VLM wrappers
+- `src/fire_e2e/evaluation/`: metrics and evaluation helpers
+- `scripts/`: training, inference, evaluation, and export scripts
+- `configs/`: ready-to-use YAML configs
+- `tests/`: unit tests for config, decision logic, and metrics
+- `docs/`: lightweight experiment notes and markdown reports
+
+## Quick Start
+
+Create an environment and install dependencies:
 
 ```bash
 python -m venv .venv
-# Windows
 .venv\Scripts\activate
 pip install -r requirements.txt
-# If your project path contains non-ASCII characters (e.g. "mới"),
-# editable install can fail on Windows due to setuptools encoding.
-# Use normal install instead:
 pip install .
 ```
 
-## 1) Train YOLO
+Run realtime inference:
 
-Prepare YOLO dataset YAML similar to `configs/yolo_data_example.yaml`.
+```bash
+python scripts/infer_realtime.py --config configs/default_v2.yaml
+```
+
+Train YOLO:
 
 ```bash
 python scripts/train_yolo.py \
@@ -52,32 +77,7 @@ python scripts/train_yolo.py \
   --batch 16
 ```
 
-## 2) Realtime inference (YOLO + Florence2)
-
-Edit `configs/default.yaml`:
-- `source.input`: webcam index, video path, or RTSP URL
-- `models.yolo_weights`: trained checkpoint path
-- `models.florence_model`: Florence2 model id
-- `runtime.system_name`: `V1` for the original full-frame VLM gate, `V2` for the new logic:
-  YOLO scans at `tau_mod`, high-confidence boxes alert immediately, and only ambiguous boxes wake the VLM
-
-Run:
-
-```bash
-python scripts/infer_realtime.py --config configs/default.yaml
-```
-
-To use the new algorithm directly:
-
-```bash
-python scripts/infer_realtime.py --config configs/default_v2.yaml
-```
-
-Press `q` to stop if display window is enabled.
-
-## 3) Evaluate per-image binary metrics
-
-Use dataset images + YOLO labels (`.txt`) and your trained YOLO weights:
+Evaluate binary metrics:
 
 ```bash
 python scripts/evaluate_binary.py \
@@ -86,31 +86,21 @@ python scripts/evaluate_binary.py \
   --weights weights/yolov8s_fire_smoke.pt \
   --class-names fire smoke \
   --tau-pred 0.3 \
-  --tau-iou 0.5 \
-  --save-json outputs/eval_binary.json
+  --tau-iou 0.5
 ```
 
-## 4) Generate synthetic fire/smoke images
+## Main Models Used in Experiments
 
-```bash
-python scripts/generate_synthetic.py \
-  --input-dir data/parking_clean \
-  --output-dir data/parking_synth \
-  --prompt "car on fire with thick smoke, realistic CCTV scene" \
-  --inpaint-model-id runwayml/stable-diffusion-inpainting \
-  --controlnet-model-id lllyasviel/sd-controlnet-canny \
-  --detector-weights yolov8s.pt
-```
+- Detector: YOLO11n and YOLOv8-style checkpoints
+- VLM: `HuggingFaceTB/SmolVLM-500M-Instruct`
 
-Outputs:
-- synthesized images at `output-dir`
-- masks at `output-dir/masks`
-- generation status at `output-dir/manifest.json`
+## Included Report
+
+The final capstone report is included here:
+
+- `NguyenTienMinh_PhamTuanAnh_NguyenVuPhungAnh_BC_final_DACN.pdf`
 
 ## Notes
 
-- Florence2 and SD pipelines are heavy; use GPU for realtime or larger batches.
-- The implementation follows the paper algorithm and metric definitions, but final production setup still needs calibration for each CCTV site.
-- For deployment, add queueing/retry/notification channels (email/SMS/webhook) around the alert sink.
-- `scripts/export_compare_video.py`, `scripts/batch_test_fireclips.py`, and `scripts/evaluate_vlm_gate.py`
-  also support `V1` and `V2` through the `system_name` setting or CLI flag.
+- Large datasets, trained weights, runtime outputs, and local experiment artifacts are intentionally excluded from GitHub.
+- This public repository focuses on the most important reproducible parts of the project: code, configs, tests, docs, and the final report.

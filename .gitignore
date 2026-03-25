@@ -3,6 +3,7 @@ __pycache__/
 *.pyc
 *.pyo
 *.pyd
+*.egg-info/
 
 # Large / generated artifacts
 build/
@@ -41,3 +42,9 @@ docs/*.png
 
 # Allow the final report PDF
 !NguyenTienMinh_PhamTuanAnh_NguyenVuPhungAnh_BC_final_DACN.pdf
+!assets/
+!assets/preview/
+!assets/preview/*.png
+
+# Local notes
+kim25a.txt
