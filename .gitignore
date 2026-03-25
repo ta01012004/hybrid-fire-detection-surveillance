@@ -42,6 +42,7 @@ docs/*.png
 
 # Allow the final report PDF
 !NguyenTienMinh_PhamTuanAnh_NguyenVuPhungAnh_BC_final_DACN.pdf
+!Capstone1.pptx
 !assets/
 !assets/preview/
 !assets/preview/*.png
